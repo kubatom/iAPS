@@ -68,7 +68,7 @@ jobs:
   build:
     name: Build
     needs: [check_certs,check_latest_from_upstream]
-    runs-on: xcode-27
+    runs-on: macos-26-intel
     permissions:
       contents: write
     steps:
@@ -96,12 +96,12 @@ jobs:
           echo "Available Xcode versions:"
           ls -d /Applications/Xcode*.app
 
-          # Select the latest Xcode 27.x version
-          XCODE=$( { for app in /Applications/Xcode_27.[0-9]*.app; do readlink -f "$app"; done; } \
+          # Select the latest Xcode 26.x version
+          XCODE=$( { for app in /Applications/Xcode_26.[0-9]*.app; do readlink -f "$app"; done; } \
           | grep -viE 'beta|Release_Candidate' | sort -uV | tail -1 || true )
           
           if [ -z "$XCODE" ]; then
-            echo "::error::No stable Xcode 27.x found on this runner"
+            echo "::error::No stable Xcode 26.x found on this runner"
             exit 1
           fi
           sudo xcode-select --switch "$XCODE/Contents/Developer"
@@ -119,8 +119,8 @@ jobs:
           MAJOR="${BASH_REMATCH[1]}"
           MINOR="${BASH_REMATCH[2]}"
 
-          if (( MAJOR < 27 || (MAJOR == 27 && MINOR < 1) )); then
-            echo "::error::Xcode 27.1 or newer required, found $VERSION"
+          if (( MAJOR != 26 )); then
+            echo "::error::Xcode 26.x required, found $VERSION"
             exit 1
           fi
 
